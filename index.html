@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finans Takip Pro - Premium Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050505;
+            color: #f3f4f6;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Cam Efekti (Glassmorphism) ve Kart Stilleri */
+        .glass-card {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+        }
+
+        /* Estetik Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Arka Plan Parlamaları */
+        .glow-bg-1 {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .glow-bg-2 {
+            position: absolute;
+            bottom: -10%;
+            right: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(147,51,234,0.1) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen overflow-x-hidden antialiased selection:bg-blue-500/30">
+
+    <!-- Ortam Parlamaları -->
+    <div class="glow-bg-1"></div>
+    <div class="glow-bg-2"></div>
+
+    <!-- SABİT LİNKEDİN BUTONU -->
+    <a href="https://www.linkedin.com/in/halil-boyraz-39b207334/" target="_blank" rel="noopener noreferrer" 
+       class="fixed bottom-6 right-6 z-40 w-14 h-14 bg-[#0a0a0a] border border-white/10 rounded-full flex items-center justify-center text-gray-400 hover:text-[#0a66c2] hover:border-[#0a66c2]/50 hover:shadow-[0_0_20px_rgba(10,102,194,0.4)] transition-all duration-300 group hover:-translate-y-1">
+        <svg class="w-6 h-6 fill-current transition-transform group-hover:scale-110" viewBox="0 0 24 24">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+        </svg>
+    </a>
+
+    <!-- GİRİŞ (AUTH) EKRANI -->
+    <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#050505] backdrop-blur-sm transition-all duration-700">
+        <div class="absolute top-0 right-0 w-[40vw] h-[40vw] bg-blue-600/10 blur-[80px] rounded-full pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-[40vw] h-[40vw] bg-purple-600/10 blur-[80px] rounded-full pointer-events-none"></div>
+        
+        <div class="glass-card w-full max-w-md p-8 relative transform transition-transform duration-500 hover:border-white/10 m-4">
+            <div class="flex justify-center mb-6">
+                <div class="relative w-16 h-16 rounded-full p-[2px] bg-gradient-to-tr from-blue-500 to-purple-500 shadow-[0_0_20px_rgba(59,130,246,0.3)]">
+                    <div class="w-full h-full bg-[#0a0a0a] rounded-full flex items-center justify-center text-2xl font-bold font-display text-white">
+                        HB
+                    </div>
+                </div>
+            </div>
+            <h2 class="text-2xl font-bold font-display text-white text-center mb-2 tracking-tight">Finans Pro</h2>
+            <p class="text-gray-400 text-center text-sm mb-8">Devam etmek için lütfen giriş yapın.</p>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Kullanıcı Adı</label>
+                    <input type="text" id="user-name" placeholder="Örn: halilboyraz" required
+                        class="w-full bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white outline-none focus:border-blue-500/50 transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Şifre</label>
+                    <input type="password" id="user-password" placeholder="••••••••" required
+                        class="w-full bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white outline-none focus:border-blue-500/50 transition-colors">
+                    <p class="text-[10px] text-gray-500 mt-2 ml-1">Hesabınız yoksa otomatik olarak oluşturulacaktır.</p>
+                </div>
+                
+                <!-- Hata Mesajı Alanı -->
+                <div id="login-error" class="hidden bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl text-sm mt-4 text-center transition-all"></div>
+
+                <button type="submit" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-3.5 rounded-xl transition-all shadow-[0_0_15px_rgba(37,99,235,0.3)] hover:shadow-[0_0_25px_rgba(37,99,235,0.5)] mt-4 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Sisteme Giriş Yap
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ANA DASHBOARD (Giriş yapana kadar gizli) -->
+    <div id="dashboard-content" class="hidden opacity-0 transition-opacity duration-700 max-w-7xl mx-auto p-4 md:p-8">
+        
+        <!-- ÜST BİLGİ (HEADER) -->
+        <header class="flex flex-col md:flex-row justify-between items-center gap-6 mb-8">
+            <div class="flex items-center gap-4 w-full md:w-auto">
+                <div class="relative w-14 h-14 rounded-full p-[2px] bg-gradient-to-tr from-blue-500 to-purple-500 shadow-[0_0_20px_rgba(59,130,246,0.3)]">
+                    <div class="w-full h-full bg-[#0a0a0a] rounded-full flex items-center justify-center text-xl font-bold font-display text-white">
+                        HB
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-white">Halil Boyraz</h1>
+                    <p class="text-sm text-gray-400">AI Specialist & Frontend Dev</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 w-full md:w-auto bg-[#111] border border-white/5 px-4 py-2 rounded-full">
+                <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(52,211,153,0.8)]"></div>
+                <span id="status-text" class="text-xs font-medium text-gray-300 uppercase tracking-wider mr-2">Sistem Aktif</span>
+                <button onclick="logout()" class="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 px-2 py-1 rounded transition-colors border border-transparent hover:border-red-500/20">
+                    Çıkış Yap
+                </button>
+            </div>
+        </header>
+
+        <!-- ANA IZGARA (GRID) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+            <!-- SOL PANEL: Toplam Bakiye & Bütçe -->
+            <div class="xl:col-span-4 flex flex-col gap-6">
+                
+                <!-- Hero Bakiye Kartı -->
+                <div class="glass-card p-8 relative overflow-hidden bg-gradient-to-br from-[#111827] to-[#050505]">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 blur-[40px] rounded-full"></div>
+                    <p class="text-sm text-gray-400 mb-2 uppercase tracking-widest font-semibold relative z-10">Toplam Harcama</p>
+                    <h2 class="text-5xl font-bold font-display text-white mb-6 relative z-10 tracking-tight" id="total-spent-display">₺0</h2>
+                    
+                    <div class="flex gap-3 relative z-10">
+                        <button onclick="exportToCSV(this)" class="flex-1 bg-white text-black font-semibold py-3 rounded-xl hover:bg-gray-200 transition-colors shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                            Rapor Al
+                        </button>
+                        <button onclick="openSettings()" class="flex-1 bg-[#222] text-white border border-white/10 font-semibold py-3 rounded-xl hover:bg-[#333] transition-colors">
+                            Ayarlar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bütçe Durumu -->
+                <div class="glass-card p-6 flex-1">
+                    <h3 class="text-lg font-semibold mb-6 flex items-center gap-2">
+                        <span class="text-blue-400 text-xl">🎯</span> Bütçe Durumu
+                    </h3>
+                    <div class="space-y-6" id="budget-container">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ORTA PANEL: Harcamalar & Form -->
+            <div class="xl:col-span-4 flex flex-col gap-6">
+                
+                <!-- Yeni Harcama Ekleme -->
+                <div class="glass-card p-6">
+                    <h3 class="text-lg font-semibold mb-4">Yeni İşlem</h3>
+                    <form id="add-expense-form" class="space-y-4">
+                        <input type="text" id="expense-title" placeholder="İşlem Başlığı (Örn: Market)" required
+                            class="w-full bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-blue-500/50 transition-colors">
+                        
+                        <div class="flex gap-3">
+                            <input type="number" id="expense-amount" placeholder="Tutar (₺)" required min="1"
+                                class="w-1/2 bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-sm font-display text-white outline-none focus:border-blue-500/50 transition-colors">
+                            
+                            <select id="expense-category" class="w-1/2 bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-sm text-gray-300 outline-none focus:border-blue-500/50 transition-colors appearance-none">
+                                <option value="Market">🛒 Market</option>
+                                <option value="Gıda">🍔 Gıda</option>
+                                <option value="Ulaşım">🚗 Ulaşım</option>
+                                <option value="Diğer">📦 Diğer</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-3 rounded-xl transition-all shadow-[0_0_15px_rgba(37,99,235,0.3)] hover:shadow-[0_0_25px_rgba(37,99,235,0.5)]">
+                            Ekle
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Son İşlemler Listesi -->
+                <div class="glass-card p-6 flex-1 flex flex-col h-[400px]">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Son İşlemler</h3>
+                        <span class="text-xs text-gray-500" id="tx-count">0 İşlem</span>
+                    </div>
+                    <div id="transactions-list" class="flex-1 overflow-y-auto space-y-3 pr-2">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SAĞ PANEL: Piyasa (TradingView) -->
+            <div class="xl:col-span-4 glass-card p-6 flex flex-col min-h-[500px]">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold flex items-center gap-2">
+                        <span class="text-emerald-400 text-xl">📈</span> Piyasa
+                    </h3>
+                    <span class="text-[10px] uppercase tracking-wider text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-2 py-1 rounded-md">Canlı Veri</span>
+                </div>
+                
+                <div class="flex-1 bg-[#0a0a0a] rounded-xl overflow-hidden border border-white/5 relative">
+                    <!-- TradingView Widget -->
+                    <iframe 
+                        src="https://s.tradingview.com/embed-widget/market-overview/?locale=tr#%7B%20%22colorTheme%22%3A%20%22dark%22%2C%20%22dateRange%22%3A%20%2212M%22%2C%20%22showChart%22%3A%20true%2C%20%22locale%22%3A%20%22tr%22%2C%20%22largeChartUrl%22%3A%20%22%22%2C%20%22isTransparent%22%3A%20true%2C%20%22showSymbolLogo%22%3A%20true%2C%20%22showFloatingTooltip%22%3A%20false%2C%20%22width%22%3A%20%22100%25%22%2C%20%22height%22%3A%20%22100%25%22%2C%20%22tabs%22%3A%20%5B%20%7B%20%22title%22%3A%20%22BIST%20%26%20Kurlar%22%2C%20%22symbols%22%3A%20%5B%20%7B%20%22s%22%3A%20%22BIST%3AXU030%22%2C%20%22d%22%3A%20%22BIST%2030%22%20%7D%2C%20%7B%20%22s%22%3A%20%22BIST%3AXU100%22%2C%20%22d%22%3A%20%22BIST%20100%22%20%7D%2C%20%7B%20%22s%22%3A%20%22FX%3AUSDTRY%22%2C%20%22d%22%3A%20%22Dolar%2FTL%22%20%7D%2C%20%7B%20%22s%22%3A%20%22OANDA%3AXAUUSD%22%2C%20%22d%22%3A%20%22Alt%C4%B1n%20(Ons)%22%20%7D%20%5D%20%7D%20%5D%20%7D"
+                        title="Piyasa Verileri"
+                        class="absolute inset-0 w-full h-full border-none"
+                        allowTransparency="true">
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Ayarlar Modalı (Gizli) -->
+            <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md opacity-0 transition-opacity duration-300">
+                <div class="glass-card w-full max-w-md p-8 relative transform scale-95 transition-transform duration-300 mx-4" id="settings-card">
+                    <button onclick="closeSettings()" class="absolute top-4 right-5 text-gray-400 hover:text-white text-xl">✕</button>
+                    <h3 class="text-2xl font-bold font-display text-white mb-6">Bütçe Ayarları</h3>
+                    <div id="settings-form" class="space-y-4">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                    <button onclick="saveSettings()" class="mt-8 w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-3 rounded-xl transition-all shadow-[0_0_15px_rgba(37,99,235,0.3)]">
+                        Değişiklikleri Kaydet
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FİREBASE & MANTIK ENTEGRASYONU -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Başlatma
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "demo", projectId: "demo" };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'finans-dashboard-pro';
+
+        let fbUser = null;
+        let appUser = null;
+        let expenses = [];
+        let unsubscribeData = null;
+        let unsubscribeSettings = null;
+
+        // Bütçe Değerleri (State)
+        const DEFAULT_BUDGETS = { 'Market': 10000, 'Gıda': 8000, 'Ulaşım': 5000, 'Diğer': 5000 };
+        let BUDGET_LIMITS = { ...DEFAULT_BUDGETS };
+
+        const CATEGORY_COLORS = {
+            'Market': 'from-blue-500 to-cyan-400',
+            'Gıda': 'from-orange-500 to-yellow-400',
+            'Ulaşım': 'from-purple-500 to-pink-400',
+            'Diğer': 'from-gray-500 to-gray-400'
+        };
+
+        // --- DOM ELEMENTLERİ ---
+        const authScreen = document.getElementById('auth-screen');
+        const dashboardContent = document.getElementById('dashboard-content');
+        const loginFormMain = document.getElementById('login-form');
+        const userNameInput = document.getElementById('user-name');
+        const userPasswordInput = document.getElementById('user-password');
+        const loginBtn = document.getElementById('login-btn');
+        const statusText = document.getElementById('status-text');
+        const loginError = document.getElementById('login-error'); // Yeni Hata Göstergesi
+
+        const totalSpentDisplay = document.getElementById('total-spent-display');
+        const budgetContainer = document.getElementById('budget-container');
+        const transactionsList = document.getElementById('transactions-list');
+        const addExpenseForm = document.getElementById('add-expense-form');
+        const txCount = document.getElementById('tx-count');
+
+        // Hata gösterme fonksiyonu (Kilitlenmeye sebep olan Alert yerine)
+        const showError = (msg) => {
+            loginError.innerText = msg;
+            loginError.classList.remove('hidden');
+            setTimeout(() => { loginError.classList.add('hidden'); }, 4000);
+        };
+
+        // 1. Firebase Auth Başlatma (Güvenlik Kuralı)
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (e) { console.error(e); }
+        };
+        initAuth();
+
+        onAuthStateChanged(auth, (user) => {
+            fbUser = user;
+            if (user) {
+                loginBtn.innerText = "Sisteme Giriş Yap";
+                loginBtn.disabled = false;
+            }
+        });
+
+        // 2. Özel Giriş Sistemi (Her kullanıcıya özel veritabanı)
+        loginFormMain.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!fbUser) return showError("Sunucu bağlantısı bekleniyor, lütfen bekleyin...");
+
+            const rawName = userNameInput.value.trim();
+            const username = rawName.toLowerCase().replace(/[^a-z0-9]/g, '_');
+            const password = userPasswordInput.value;
+
+            if (password.length < 3) return showError("Şifre en az 3 karakter olmalı!");
+
+            loginBtn.innerText = "İşleniyor...";
+            loginBtn.disabled = true;
+            loginError.classList.add('hidden'); // Yeni girişte eski hatayı gizle
+
+            try {
+                // Kullanıcı kontrolü
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'finans_dashboard_users', username);
+                const userSnap = await getDoc(userRef);
+
+                if (userSnap.exists()) {
+                    if (userSnap.data().password !== password) {
+                        throw new Error("Şifre hatalı! Lütfen tekrar deneyin.");
+                    }
+                } else {
+                    // Kayıt
+                    await setDoc(userRef, { username, password, createdAt: Date.now() });
+                }
+
+                // Başarılı Giriş
+                appUser = { id: username, name: rawName };
+                startDashboard();
+            } catch (err) {
+                showError(err.message);
+                loginBtn.innerText = "Sisteme Giriş Yap";
+                loginBtn.disabled = false;
+            }
+        });
+
+        // 3. Dashboard Başlatma ve Veri Çekme
+        function startDashboard() {
+            statusText.innerText = `Hoş geldin, ${appUser.name}`;
+            authScreen.classList.add('opacity-0', 'pointer-events-none', 'scale-105');
+            
+            setTimeout(() => {
+                authScreen.classList.add('hidden');
+                dashboardContent.classList.remove('hidden');
+                setTimeout(() => { dashboardContent.classList.remove('opacity-0'); }, 50);
+            }, 700);
+
+            // Bütçe Ayarlarını Çek
+            const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'finans_dashboard_settings', appUser.id);
+            unsubscribeSettings = onSnapshot(settingsRef, (snap) => {
+                if (snap.exists() && snap.data().limits) {
+                    BUDGET_LIMITS = snap.data().limits;
+                } else {
+                    BUDGET_LIMITS = { ...DEFAULT_BUDGETS };
+                }
+                updateAll();
+            });
+
+            // Harcamaları Çek
+            const expensesRef = collection(db, 'artifacts', appId, 'public', 'data', 'finans_dashboard_expenses');
+            unsubscribeData = onSnapshot(expensesRef, (snap) => {
+                expenses = snap.docs
+                    .map(doc => ({ id: doc.id, ...doc.data() }))
+                    .filter(exp => exp.ownerId === appUser.id)
+                    .sort((a, b) => b.createdAt - a.createdAt);
+                updateAll();
+            });
+        }
+
+        // --- HARCAMA İŞLEMLERİ ---
+
+        addExpenseForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!appUser) return;
+            
+            const title = document.getElementById('expense-title').value;
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+            const category = document.getElementById('expense-category').value;
+
+            if (!title || !amount) return;
+
+            const btn = e.submitter;
+            const oldText = btn.innerText;
+            btn.innerText = "...";
+            btn.disabled = true;
+
+            try {
+                const newDocRef = doc(collection(db, 'artifacts', appId, 'public', 'data', 'finans_dashboard_expenses'));
+                await setDoc(newDocRef, {
+                    ownerId: appUser.id,
+                    title: title.trim(),
+                    amount: amount,
+                    category: category,
+                    date: new Date().toLocaleDateString('tr-TR'),
+                    createdAt: Date.now()
+                });
+
+                document.getElementById('expense-title').value = '';
+                document.getElementById('expense-amount').value = '';
+            } catch (err) {
+                console.error(err);
+            } finally {
+                btn.innerText = oldText;
+                btn.disabled = false;
+            }
+        });
+
+        window.deleteExpense = async (id) => {
+            if (!appUser) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'finans_dashboard_expenses', id));
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        // --- ARAYÜZ GÜNCELLEME ---
+
+        function updateAll() {
+            updateTotal();
+            renderBudgets();
+            renderTransactions();
+        }
+
+        function updateTotal() {
+            const total = expenses.reduce((acc, curr) => acc + curr.amount, 0);
+            totalSpentDisplay.innerText = `₺${total.toLocaleString('tr-TR')}`;
+            txCount.innerText = `${expenses.length} İşlem`;
+        }
+
+        function renderBudgets() {
+            budgetContainer.innerHTML = '';
+            const totals = {};
+            expenses.forEach(exp => { totals[exp.category] = (totals[exp.category] || 0) + exp.amount; });
+
+            for (const [cat, limit] of Object.entries(BUDGET_LIMITS)) {
+                const spent = totals[cat] || 0;
+                let percentage = (spent / limit) * 100;
+                const isOver = percentage > 100;
+                if (percentage > 100) percentage = 100;
+
+                const colorClass = isOver ? 'from-red-600 to-red-400' : CATEGORY_COLORS[cat] || 'from-gray-500 to-gray-400';
+                const shadowClass = isOver ? 'shadow-[0_0_10px_rgba(239,68,68,0.5)]' : '';
+
+                const html = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">${cat}</span>
+                            <span class="font-display font-medium ${isOver ? 'text-red-400' : 'text-gray-200'}">
+                                ${spent.toLocaleString('tr-TR')} / ${limit.toLocaleString('tr-TR')} ₺
+                            </span>
+                        </div>
+                        <div class="h-2 w-full bg-[#0a0a0a] rounded-full overflow-hidden border border-white/5">
+                            <div class="h-full rounded-full bg-gradient-to-r ${colorClass} ${shadowClass} transition-all duration-1000 ease-out" 
+                                 style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+                budgetContainer.insertAdjacentHTML('beforeend', html);
+            }
+        }
+
+        function renderTransactions() {
+            transactionsList.innerHTML = '';
+            if (expenses.length === 0) {
+                transactionsList.innerHTML = `<p class="text-center text-sm text-gray-600 mt-10">İşlem bulunamadı.</p>`;
+                return;
+            }
+
+            expenses.forEach(exp => {
+                const html = `
+                    <div class="group bg-[#0a0a0a] border border-white/5 rounded-xl p-4 flex justify-between items-center hover:bg-[#111] transition-colors">
+                        <div>
+                            <h4 class="font-medium text-gray-200 text-sm">${exp.title}</h4>
+                            <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">${exp.category} • ${exp.date}</p>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="font-display font-bold text-gray-300">
+                                -₺${exp.amount.toLocaleString('tr-TR')}
+                            </span>
+                            <button onclick="deleteExpense('${exp.id}')" class="opacity-0 group-hover:opacity-100 p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-all">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                `;
+                transactionsList.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        // --- YARDIMCI ÖZELLİKLER ---
+
+        window.exportToCSV = (btn) => {
+            if (expenses.length === 0) {
+                const originalText = btn.innerText;
+                btn.innerText = "Kayıt Yok!";
+                btn.classList.replace('bg-white', 'bg-red-500');
+                btn.classList.replace('text-black', 'text-white');
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.classList.replace('bg-red-500', 'bg-white');
+                    btn.classList.replace('text-white', 'text-black');
+                }, 2000);
+                return;
+            }
+            
+            const originalText = btn.innerText;
+            btn.innerText = "İndiriliyor...";
+
+            let csvContent = "Tarih,Baslik,Kategori,Tutar\n";
+            expenses.forEach(exp => { csvContent += `${exp.date},${exp.title},${exp.category},${exp.amount}\n`; });
+            
+            // Veriyi daha güvenilir bir formata (Blob) dönüştürerek indiriyoruz
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Finans_Raporu_${appUser.name}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setTimeout(() => {
+                btn.innerText = "İndirildi ✓";
+                btn.classList.replace('bg-white', 'bg-emerald-400');
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.classList.replace('bg-emerald-400', 'bg-white');
+                }, 2000);
+            }, 500);
+        };
+
+        const settingsModal = document.getElementById('settings-modal');
+        const settingsCard = document.getElementById('settings-card');
+        const settingsForm = document.getElementById('settings-form');
+
+        window.openSettings = () => {
+            settingsForm.innerHTML = '';
+            for (const [cat, limit] of Object.entries(BUDGET_LIMITS)) {
+                settingsForm.insertAdjacentHTML('beforeend', `
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">${cat} Limiti (₺)</label>
+                        <input type="number" id="setting-${cat}" value="${limit}" min="1"
+                            class="w-full bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-sm font-display text-white outline-none focus:border-blue-500/50 transition-colors">
+                    </div>
+                `);
+            }
+            settingsModal.classList.remove('hidden');
+            setTimeout(() => {
+                settingsModal.classList.remove('opacity-0');
+                settingsCard.classList.remove('scale-95');
+                settingsCard.classList.add('scale-100');
+            }, 10);
+        };
+
+        window.closeSettings = () => {
+            settingsModal.classList.add('opacity-0');
+            settingsCard.classList.remove('scale-100');
+            settingsCard.classList.add('scale-95');
+            setTimeout(() => { settingsModal.classList.add('hidden'); }, 300);
+        };
+
+        window.saveSettings = async () => {
+            const newLimits = {};
+            for (const cat of Object.keys(BUDGET_LIMITS)) {
+                const inputVal = document.getElementById(`setting-${cat}`).value;
+                if (inputVal && parseFloat(inputVal) > 0) {
+                    newLimits[cat] = parseFloat(inputVal);
+                }
+            }
+            
+            // Ayarları Firebase'e kaydet
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'finans_dashboard_settings', appUser.id), {
+                    limits: newLimits,
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error("Ayarlar kaydedilemedi", e);
+            }
+            
+            closeSettings();
+        };
+
+        window.logout = () => {
+            if (unsubscribeData) unsubscribeData();
+            if (unsubscribeSettings) unsubscribeSettings();
+            appUser = null;
+            expenses = [];
+            
+            // Dashboard'u gizle, Auth ekranını göster
+            dashboardContent.classList.add('opacity-0');
+            setTimeout(() => {
+                dashboardContent.classList.add('hidden');
+                authScreen.classList.remove('hidden');
+                authScreen.classList.remove('pointer-events-none', 'scale-105');
+                setTimeout(() => { authScreen.classList.remove('opacity-0'); }, 50);
+                
+                userNameInput.value = '';
+                userPasswordInput.value = '';
+                loginBtn.innerText = "Sisteme Giriş Yap";
+                loginBtn.disabled = false; // Çıkış yapınca butonun kilidini açıyoruz
+            }, 700);
+        };
+
+    </script>
+</body>
+</html>
