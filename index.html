@@ -113,8 +113,8 @@
                 <!-- Hata Mesajı Alanı -->
                 <div id="login-error" class="hidden bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl text-sm mt-4 text-center transition-all"></div>
 
-                <button type="submit" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-3.5 rounded-xl transition-all shadow-[0_0_15px_rgba(37,99,235,0.3)] hover:shadow-[0_0_25px_rgba(37,99,235,0.5)] mt-4 disabled:opacity-50 disabled:cursor-not-allowed">
-                    Sisteme Giriş Yap
+                <button type="submit" id="login-btn" disabled class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-3.5 rounded-xl transition-all shadow-[0_0_15px_rgba(37,99,235,0.3)] hover:shadow-[0_0_25px_rgba(37,99,235,0.5)] mt-4 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Sunucuya Bağlanıyor...
                 </button>
             </form>
         </div>
@@ -316,7 +316,10 @@
                 } else {
                     await signInAnonymously(auth);
                 }
-            } catch (e) { console.error(e); }
+            } catch (e) { 
+                console.error(e); 
+                showError("Güvenli bağlantı kurulamadı. Lütfen sayfayı yenileyin.");
+            }
         };
         initAuth();
 
@@ -632,8 +635,15 @@
                 
                 userNameInput.value = '';
                 userPasswordInput.value = '';
-                loginBtn.innerText = "Sisteme Giriş Yap";
-                loginBtn.disabled = false; // Çıkış yapınca butonun kilidini açıyoruz
+                
+                // Çıkış yapıldığında sunucu bağlantısı hala aktifse butonu açık tut
+                if (fbUser) {
+                    loginBtn.innerText = "Sisteme Giriş Yap";
+                    loginBtn.disabled = false; 
+                } else {
+                    loginBtn.innerText = "Sunucuya Bağlanıyor...";
+                    loginBtn.disabled = true;
+                }
             }, 700);
         };
 
